@@ -1,0 +1,594 @@
+---
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Star Citizen 4.7 - Firmas de Mineria</title>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			:root {
+				--sc-cyan: #00f0ff;
+				--sc-cyan-dim: rgba(0, 240, 255, 0.2);
+				--sc-amber: #ffb429;
+				--sc-bg: #050a14;
+				--sc-red: #ff3366;
+			}
+			body {
+				background-color: var(--sc-bg);
+				color: #a0c4cc;
+				font-family: 'Rajdhani', sans-serif;
+				background-image:
+					linear-gradient(var(--sc-cyan-dim) 1px, transparent 1px),
+					linear-gradient(90deg, var(--sc-cyan-dim) 1px, transparent 1px);
+				background-size: 40px 40px;
+				background-position: center center;
+				position: relative;
+			}
+			body::before {
+				content: ' ';
+				display: block;
+				position: absolute;
+				top: 0;
+				left: 0;
+				bottom: 0;
+				right: 0;
+				background:
+					linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+					linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+				z-index: 2;
+				background-size: 100% 4px, 3px 100%;
+				pointer-events: none;
+				opacity: 0.6;
+				position: fixed;
+			}
+			.font-tech {
+				font-family: 'Share Tech Mono', monospace;
+			}
+			.sc-panel {
+				background: rgba(5, 12, 24, 0.85);
+				border: 1px solid var(--sc-cyan-dim);
+				box-shadow: 0 0 20px rgba(0, 240, 255, 0.05), inset 0 0 20px rgba(0, 240, 255, 0.05);
+				backdrop-filter: blur(5px);
+				position: relative;
+			}
+			.sc-panel::before,
+			.sc-panel::after {
+				content: '';
+				position: absolute;
+				width: 15px;
+				height: 15px;
+				border: 2px solid var(--sc-cyan);
+				pointer-events: none;
+			}
+			.sc-panel::before {
+				top: -1px;
+				left: -1px;
+				border-right: none;
+				border-bottom: none;
+			}
+			.sc-panel::after {
+				bottom: -1px;
+				right: -1px;
+				border-left: none;
+				border-top: none;
+			}
+
+			.sc-accent {
+				color: var(--sc-amber);
+				text-shadow: 0 0 10px rgba(255, 180, 41, 0.5);
+			}
+			.sc-glow {
+				text-shadow: 0 0 8px var(--sc-cyan);
+				color: var(--sc-cyan);
+			}
+			.text-glow-alert {
+				text-shadow: 0 0 8px rgba(255, 180, 41, 0.6);
+			}
+
+			.tab-btn {
+				border-left: 2px solid transparent;
+				position: relative;
+			}
+			.tab-btn.active {
+				background: linear-gradient(90deg, rgba(0, 240, 255, 0.15) 0%, transparent 100%);
+				color: var(--sc-cyan);
+				border-left: 2px solid var(--sc-cyan);
+				text-shadow: 0 0 5px var(--sc-cyan);
+			}
+			.tab-btn:hover:not(.active) {
+				background-color: rgba(0, 240, 255, 0.05);
+				border-left: 2px solid rgba(0, 240, 255, 0.3);
+			}
+			::-webkit-scrollbar {
+				width: 6px;
+			}
+			::-webkit-scrollbar-track {
+				background: rgba(5, 12, 24, 0.8);
+			}
+			::-webkit-scrollbar-thumb {
+				background: var(--sc-cyan-dim);
+			}
+			::-webkit-scrollbar-thumb:hover {
+				background: var(--sc-cyan);
+			}
+
+			@keyframes scan {
+				0% {
+					transform: translateY(-100%);
+					opacity: 0;
+				}
+				10% {
+					opacity: 0.5;
+				}
+				90% {
+					opacity: 0.5;
+				}
+				100% {
+					transform: translateY(800%);
+					opacity: 0;
+				}
+			}
+			.scanner-line {
+				width: 100%;
+				height: 2px;
+				background: var(--sc-cyan);
+				box-shadow: 0 0 10px var(--sc-cyan), 0 0 20px var(--sc-cyan);
+				position: absolute;
+				top: 0;
+				left: 0;
+				opacity: 0;
+				animation: scan 4s linear infinite;
+				pointer-events: none;
+				z-index: 20;
+			}
+
+			.btn-toggle {
+				background: rgba(0, 240, 255, 0.05);
+				border: 1px solid var(--sc-cyan);
+				color: var(--sc-cyan);
+				text-shadow: 0 0 5px var(--sc-cyan);
+				transition: all 0.3s ease;
+			}
+			.btn-toggle:hover {
+				background: rgba(0, 240, 255, 0.2);
+				box-shadow: 0 0 15px rgba(0, 240, 255, 0.4), inset 0 0 10px rgba(0, 240, 255, 0.2);
+				transform: scale(1.02);
+			}
+
+			input[type='range'] {
+				-webkit-appearance: none;
+				background: transparent;
+				width: 100%;
+				margin: 8px 0;
+			}
+			input[type='range']:focus {
+				outline: none;
+			}
+			input[type='range']::-webkit-slider-thumb {
+				-webkit-appearance: none;
+				height: 24px;
+				width: 14px;
+				background: var(--sc-amber);
+				cursor: pointer;
+				box-shadow: 0 0 10px var(--sc-amber), 0 0 15px rgba(255, 180, 41, 0.5);
+				border-radius: 2px;
+				border: 1px solid #fff;
+				margin-top: -9px;
+				transition: all 0.1s ease;
+			}
+			input[type='range']::-webkit-slider-thumb:hover {
+				background: #fff;
+				box-shadow: 0 0 15px #fff, 0 0 25px var(--sc-amber);
+				transform: scale(1.1);
+			}
+			input[type='range']::-webkit-slider-runnable-track {
+				width: 100%;
+				height: 6px;
+				cursor: pointer;
+				background: rgba(0, 240, 255, 0.15);
+				border-radius: 3px;
+				border: 1px solid rgba(0, 240, 255, 0.4);
+				box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+			}
+
+			#sys-alert {
+				transition: opacity 0.3s ease, transform 0.3s ease;
+				transform: translateY(-20px);
+				opacity: 0;
+				pointer-events: none;
+			}
+			#sys-alert.show {
+				transform: translateY(0);
+				opacity: 1;
+			}
+		</style>
+	</head>
+	<body class="relative z-10 flex h-screen flex-col overflow-hidden p-2 md:p-4">
+		<div
+			id="sys-alert"
+			class="fixed top-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-sm border-2 border-(--sc-red) bg-[#050a14] px-6 py-3 shadow-[0_0_20px_rgba(255,51,102,0.4)]"
+		>
+			<svg class="h-6 w-6 animate-pulse text-(--sc-red)" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+				><path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+				></path></svg
+			>
+			<span
+				id="sys-alert-text"
+				class="font-tech text-sm font-bold tracking-widest text-(--sc-red) uppercase"
+			>
+				Error del sistema
+			</span>
+		</div>
+
+		<header
+			class="relative z-10 mb-3 flex w-full flex-col items-center justify-between px-4 text-center md:flex-row"
+		>
+			<div class="flex items-end gap-3 text-left">
+				<h1 class="sc-glow leading-none text-3xl font-black tracking-widest uppercase drop-shadow-lg md:text-4xl">
+					MobiGlas <span class="text-xl text-white opacity-50">v4.7</span>
+				</h1>
+				<h2 class="sc-accent mb-1 hidden text-sm font-bold tracking-widest uppercase md:block md:text-base">
+					Escaner de Firmas
+				</h2>
+			</div>
+			<a
+				href="https://www.twitch.tv/mack__"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="group mt-2 inline-flex cursor-pointer items-center gap-2 rounded border border-cyan-900/50 bg-[#050a14]/80 px-4 py-1.5 font-tech text-[10px] font-semibold tracking-widest uppercase shadow-[0_0_10px_rgba(0,240,255,0.1)] backdrop-blur-sm transition-all hover:border-cyan-400 hover:bg-cyan-900/40 md:mt-0"
+			>
+				<span
+					class="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400 shadow-[0_0_5px_#00f0ff] group-hover:bg-purple-400 group-hover:shadow-[0_0_8px_#c084fc]"
+				></span>
+				<span>
+					<span class="text-purple-400 group-hover:text-purple-300">Twitch</span> // en vivo <span
+						class="text-cyan-400 group-hover:text-cyan-300">@mack__</span
+					>
+				</span>
+			</a>
+		</header>
+
+		<main class="relative z-10 flex min-h-0 w-full grow flex-col gap-3 md:flex-row">
+			<aside
+				id="mineral-sidebar"
+				class="sc-panel flex w-full shrink-0 flex-col overflow-hidden transition-all duration-300 md:w-64"
+			>
+				<div class="flex flex-col gap-2 border-b border-cyan-900/50 bg-[#050a14]/90 p-3">
+					<div class="flex items-center justify-between">
+						<div>
+							<h2 class="text-base font-bold tracking-widest text-white uppercase">Targets</h2>
+							<p class="font-tech text-[9px] text-cyan-500/70 uppercase">Seleccione max 12</p>
+						</div>
+						<div class="flex items-center gap-2">
+							<button
+								onclick="toggleSidebar()"
+								class="btn-toggle px-2 py-1 rounded-sm text-[10px] font-tech font-bold uppercase tracking-widest md:hidden"
+							>
+								Cerrar
+							</button>
+							<svg class="h-5 w-5 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+								><path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="1.5"
+									d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+								></path></svg
+							>
+						</div>
+					</div>
+					<div class="mt-1 flex h-1 w-full overflow-hidden rounded-full bg-cyan-950/50">
+						<div id="selection-bar" class="h-1 w-0 bg-cyan-400 transition-all duration-300"></div>
+					</div>
+					<div class="text-right font-tech text-[9px] font-bold text-cyan-500"><span id="selection-count">0</span>/12 slots</div>
+				</div>
+				<div id="mineral-list" class="font-tech flex grow flex-col gap-0.5 overflow-y-auto p-1.5"></div>
+			</aside>
+
+			<section class="sc-panel relative flex grow flex-col overflow-hidden">
+				<div
+					class="relative z-30 flex flex-wrap items-center justify-between gap-3 border-b border-cyan-900/50 bg-[#050a14]/90 p-2 px-4 shadow-md"
+				>
+					<button
+						id="toggle-sidebar-btn"
+						onclick="toggleSidebar()"
+						class="btn-toggle font-tech flex cursor-pointer items-center gap-2 rounded-sm px-4 py-1.5 text-sm font-bold tracking-widest uppercase"
+					>
+						<svg id="toggle-icon" class="h-4 w-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+							><path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
+							></path></svg
+						>
+						<span id="toggle-text">VER PANEL</span>
+					</button>
+
+					<div
+						class="flex flex-col items-center gap-4 rounded-md border-2 border-cyan-600/60 bg-cyan-950/60 px-5 py-2.5 shadow-[0_0_15px_rgba(0,240,255,0.2)] backdrop-blur-md sm:flex-row sm:gap-6"
+					>
+						<div class="flex w-40 flex-col md:w-56">
+							<div class="mb-1 flex items-end justify-between">
+								<label for="multiples-slider" class="font-tech text-[10px] tracking-widest text-cyan-300 uppercase">
+									Rocas/Cluster
+								</label>
+								<span
+									id="multiples-val"
+									class="text-2xl leading-none font-black text-amber-400 drop-shadow-[0_0_8px_rgba(255,180,41,0.8)]"
+									>7</span
+								>
+							</div>
+							<input type="range" id="multiples-slider" min="1" max="15" value="7" />
+						</div>
+
+						<div class="hidden h-10 w-px bg-cyan-500/40 sm:block"></div>
+						<div class="my-1 block h-px w-full bg-cyan-500/40 sm:hidden"></div>
+
+						<div class="flex w-40 flex-col md:w-56">
+							<div class="mb-1 flex items-end justify-between">
+								<label for="zoom-slider" class="font-tech text-[10px] tracking-widest text-cyan-300 uppercase">
+									Zoom UI
+								</label>
+								<span
+									id="zoom-val"
+									class="text-2xl leading-none font-black text-amber-400 drop-shadow-[0_0_8px_rgba(255,180,41,0.8)]"
+									>1.0x</span
+								>
+							</div>
+							<input type="range" id="zoom-slider" min="0.7" max="2.0" step="0.05" value="1.0" />
+						</div>
+					</div>
+				</div>
+
+				<div class="scanner-line"></div>
+
+				<div id="mineral-details" class="relative z-10 grow overflow-y-auto overflow-x-auto bg-black/20 p-3"></div>
+
+				<div
+					class="font-tech flex flex-col justify-around border-t border-cyan-900/50 bg-[#050a14]/90 p-2 text-center text-[9px] tracking-widest text-cyan-600 uppercase sm:flex-row"
+				>
+					<span>FPS Mineables: <strong class="sc-accent ml-1">n*3000</strong></span>
+					<span class="hidden text-cyan-900 sm:inline">|</span>
+					<span>Ground Vehicle: <strong class="sc-accent ml-1">n*4000</strong></span>
+				</div>
+			</section>
+		</main>
+
+		<script is:inline>
+			const minerals = [
+				{ name: 'Quantainium', sig: 3170 },
+				{ name: 'Stileron', sig: 3185 },
+				{ name: 'Savrilium', sig: 3200 },
+				{ name: 'Ouratite', sig: 3370 },
+				{ name: 'Riccite', sig: 3385 },
+				{ name: 'Lindinium', sig: 3400 },
+				{ name: 'Beryl', sig: 3540 },
+				{ name: 'Taranite', sig: 3555 },
+				{ name: 'Borase', sig: 3570 },
+				{ name: 'Gold', sig: 3585 },
+				{ name: 'Bexalite', sig: 3600 },
+				{ name: 'Laranite', sig: 3825 },
+				{ name: 'Aslarite', sig: 3840 },
+				{ name: 'Titanium', sig: 3855 },
+				{ name: 'Tungsten', sig: 3870 },
+				{ name: 'Agricium', sig: 3885 },
+				{ name: 'Torite', sig: 3900 },
+				{ name: 'Hephestanite', sig: 4180 },
+				{ name: 'Tin', sig: 4195 },
+				{ name: 'Quartz', sig: 4210 },
+				{ name: 'Corundum', sig: 4225 },
+				{ name: 'Copper', sig: 4240 },
+				{ name: 'Silicon', sig: 4255 },
+				{ name: 'Iron', sig: 4270 },
+				{ name: 'Aluminium', sig: 4285 },
+				{ name: 'Ice', sig: 4300 }
+			];
+
+			const listContainer = document.getElementById('mineral-list');
+			const detailsContainer = document.getElementById('mineral-details');
+			const selectionCount = document.getElementById('selection-count');
+			const selectionBar = document.getElementById('selection-bar');
+
+			let selectedMinerals = [];
+			let maxMultiples = 7;
+			let uiZoom = 1.0;
+
+			document.getElementById('multiples-slider').addEventListener('input', (e) => {
+				maxMultiples = parseInt(e.target.value);
+				document.getElementById('multiples-val').innerText = maxMultiples;
+				renderDetails();
+			});
+
+			document.getElementById('zoom-slider').addEventListener('input', (e) => {
+				uiZoom = parseFloat(e.target.value);
+				document.getElementById('zoom-val').innerText = uiZoom.toFixed(2) + 'x';
+				const gridWrapper = document.getElementById('zoom-wrapper');
+				if (gridWrapper) {
+					gridWrapper.style.zoom = uiZoom;
+				}
+			});
+
+			function showSystemAlert(message) {
+				const alertBox = document.getElementById('sys-alert');
+				const alertText = document.getElementById('sys-alert-text');
+				alertText.innerText = message;
+				alertBox.classList.add('show');
+				setTimeout(() => {
+					alertBox.classList.remove('show');
+				}, 3000);
+			}
+
+			function renderList() {
+				listContainer.innerHTML = '';
+
+				selectionCount.innerText = selectedMinerals.length;
+				selectionBar.style.width = `${(selectedMinerals.length / 12) * 100}%`;
+				if (selectedMinerals.length === 12) {
+					selectionBar.classList.replace('bg-cyan-400', 'bg-red-500');
+				} else {
+					selectionBar.classList.replace('bg-red-500', 'bg-cyan-400');
+				}
+
+				minerals.forEach((mineral) => {
+					const isSelected = selectedMinerals.some((m) => m.name === mineral.name);
+					const btn = document.createElement('button');
+
+					btn.className = `w-full text-left px-3 py-1.5 rounded transition-colors duration-200 flex justify-between items-center ${isSelected ? 'bg-cyan-900/30 border-l-2 border-cyan-400 text-cyan-300' : 'text-gray-400 hover:bg-white/5 border-l-2 border-transparent'}`;
+					btn.onclick = () => toggleMineralSelection(mineral);
+
+					const checkIcon = isSelected
+						? '<svg class="w-3 h-3 text-cyan-400 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>'
+						: '<div class="w-3 h-3 mr-2 flex-shrink-0"></div>';
+
+					btn.innerHTML = `
+										<div class="flex items-center min-w-0">
+												${checkIcon}
+												<span class="font-bold text-sm tracking-wide truncate">${mineral.name}</span>
+										</div>
+										<span class="text-[10px] font-mono opacity-80 ml-2">${mineral.sig}</span>
+								`;
+					listContainer.appendChild(btn);
+				});
+			}
+
+			function toggleMineralSelection(mineral) {
+				const index = selectedMinerals.findIndex((m) => m.name === mineral.name);
+
+				if (index > -1) {
+					selectedMinerals.splice(index, 1);
+				} else {
+					if (selectedMinerals.length >= 12) {
+						showSystemAlert('MEMORIA LLENA: MAXIMO 12 TARGETS SIMULTANEOS');
+						return;
+					}
+					selectedMinerals.push(mineral);
+				}
+
+				renderList();
+				renderDetails();
+			}
+
+			function renderDetails() {
+				if (selectedMinerals.length === 0) {
+					detailsContainer.innerHTML = `
+										<div class="h-full flex flex-col items-center justify-center text-cyan-800">
+												<svg class="w-12 h-12 mb-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+												<p class="text-lg uppercase tracking-widest font-tech">Esperando targets...</p>
+										</div>
+								`;
+					return;
+				}
+
+				let gridHtml = `<div id="zoom-wrapper" style="zoom: ${uiZoom}; transition: zoom 0.1s ease-out;">`;
+				gridHtml +=
+					'<div class="grid grid-cols-1 gap-1.5 w-full items-start sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">';
+
+				selectedMinerals.forEach((mineral) => {
+					let tableRows = '';
+					for (let i = 1; i <= maxMultiples; i++) {
+						const totalSig = mineral.sig * i;
+						const bgClass = i % 2 === 0 ? 'bg-cyan-950/20' : 'bg-transparent';
+						tableRows += `
+												<tr class="${bgClass} border-b border-cyan-900/20 hover:bg-cyan-900/40 transition-colors">
+														<td class="py-0.5 px-2 font-tech text-center text-cyan-200 text-xs whitespace-nowrap">${i}</td>
+														<td class="py-0.5 px-2 font-tech text-right text-yellow-400 font-bold tracking-wider text-glow-alert text-xs whitespace-nowrap">${totalSig.toLocaleString()}</td>
+												</tr>
+										`;
+					}
+
+					gridHtml += `
+										<div class="bg-[#050a14]/90 border border-cyan-800/50 rounded-sm flex flex-col shadow-[0_0_10px_rgba(0,240,255,0.05)]">
+												<div class="p-1.5 px-2 border-b border-cyan-800/50 bg-gradient-to-r from-cyan-950/60 to-transparent flex justify-between items-center gap-2">
+														<h3 class="text-base font-black uppercase tracking-widest text-white drop-shadow-md truncate flex-1" title="${mineral.name}">
+																${mineral.name}
+														</h3>
+														<div class="bg-black/80 border border-cyan-800/50 px-1.5 py-0.5 rounded text-center flex-shrink-0">
+																<p class="text-[7px] text-cyan-500 uppercase font-tech leading-none">Base</p>
+																<p class="text-sm font-tech text-white sc-glow leading-none">${mineral.sig}</p>
+														</div>
+												</div>
+
+												<div class="p-1 overflow-x-auto">
+														<table class="w-full text-left border-collapse">
+																<thead>
+																		<tr class="text-[8px] uppercase tracking-widest text-cyan-600 bg-[#050a14] border-b border-cyan-900/50">
+																				<th class="py-1 px-1 font-semibold text-center whitespace-nowrap">Rocas</th>
+																				<th class="py-1 px-1 font-semibold text-right whitespace-nowrap">Firma (x1-x${maxMultiples})</th>
+																		</tr>
+																</thead>
+																<tbody>
+																		${tableRows}
+																</tbody>
+														</table>
+												</div>
+										</div>
+								`;
+				});
+
+				gridHtml += '</div></div>';
+
+				const topCard = `
+								<div class="mb-3 p-1.5 px-3 bg-amber-900/10 border border-amber-500/30 rounded-sm flex items-center gap-2 relative">
+										<div class="absolute left-0 top-0 w-0.5 h-full bg-amber-500"></div>
+										<p class="text-[10px] text-amber-200/80 font-tech m-0 leading-tight">
+												<strong class="text-amber-400">INFO TACTICA:</strong> Las firmas en escaner pueden tener ligeras variaciones de +-10 respecto al valor exacto calculado.
+										</p>
+								</div>
+						`;
+
+				detailsContainer.innerHTML = topCard + gridHtml;
+			}
+
+			let sidebarVisible = true;
+
+			function applySidebarState(isVisible) {
+				const sidebar = document.getElementById('mineral-sidebar');
+				const icon = document.getElementById('toggle-icon');
+				const text = document.getElementById('toggle-text');
+
+				sidebarVisible = isVisible;
+
+				if (sidebarVisible) {
+					sidebar.classList.remove('hidden');
+					text.innerText = 'Ocultar Panel';
+					icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path>';
+				} else {
+					sidebar.classList.add('hidden');
+					text.innerText = 'VER PANEL';
+					icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path>';
+				}
+			}
+
+			function syncSidebarWithViewport() {
+				const isMobile = window.matchMedia('(max-width: 767px)').matches;
+				if (isMobile) {
+					applySidebarState(false);
+					return;
+				}
+				applySidebarState(true);
+			}
+
+			function toggleSidebar() {
+				applySidebarState(!sidebarVisible);
+			}
+
+			renderList();
+			renderDetails();
+			syncSidebarWithViewport();
+			window.addEventListener('resize', syncSidebarWithViewport);
+			window.toggleSidebar = toggleSidebar;
+		</script>
+	</body>
+</html>
